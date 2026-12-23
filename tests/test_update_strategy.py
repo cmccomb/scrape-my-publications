@@ -338,6 +338,31 @@ def test_build_payload_does_not_mutate_scholar_record(
     assert payload["Last Updated"] == "2026-07-17"
 
 
+def test_build_payload_preserves_verified_author_order() -> None:
+    """A Scholar refresh must keep the verified author list in both formats."""
+
+    scholar_authors = "Hannah Nolte and Catherine GP Berdanier and Jessica Menold"
+    publication = {
+        "author_pub_id": "0P9w_S0AAAAJ:sSrBHYA8nusC",
+        "container_type": "Publication",
+        "filled": True,
+        "bib": {
+            "author": scholar_authors,
+            "title": "Assessing Engineering Design",
+            "pub_year": 2020,
+        },
+    }
+
+    payload = publication_sync.build_publication_payload(
+        publication, [0.1, 0.2], datetime.date(2026, 12, 23)
+    )
+
+    expected_authors = f"{scholar_authors} and Christopher McComb"
+    assert payload["bib_dict"]["author"] == expected_authors
+    assert f"author = {{{expected_authors}}}" in payload["bibtex"]
+    assert publication["bib"]["author"] == scholar_authors
+
+
 def test_missing_token_writes_failure_status(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
