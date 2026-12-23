@@ -27,6 +27,12 @@ from tqdm.auto import tqdm
 
 REPO_ID = "ccm/publications"
 AUTHOR_ID = "0P9w_S0AAAAJ"
+# Scholar omits the fourth author on the record for DOI 10.1115/1.4048747.
+PUBLICATION_AUTHOR_OVERRIDES = {
+    f"{AUTHOR_ID}:sSrBHYA8nusC": (
+        "Hannah Nolte and Catherine GP Berdanier and Jessica Menold and Christopher McComb"
+    ),
+}
 HF_TOKEN_ENV = "HF_TOKEN"
 STALE_PUBLICATION_REFRESH_LIMIT = 5
 NEW_PUBLICATION_REFRESH_LIMIT = 25
@@ -315,6 +321,9 @@ def build_publication_payload(
     """Construct the dataset record for a publication without mutating input."""
 
     publication_bib = dict(publication.get("bib") or {})
+    publication_id = publication.get("author_pub_id")
+    if publication_id in PUBLICATION_AUTHOR_OVERRIDES:
+        publication_bib["author"] = PUBLICATION_AUTHOR_OVERRIDES[publication_id]
     publication_bib["pub_type"] = "article"
     author_segment = str(publication_bib.get("author") or "").split(" and ")[0]
     first_author_last_name = author_segment.split(" ")[-1].lower() if author_segment else ""
@@ -331,7 +340,7 @@ def build_publication_payload(
     payload: Dict[str, Any] = {
         "bibtex": scholarly.scholarly.bibtex(publication_for_bibtex),
         "bib_dict": publication_bib,
-        "author_pub_id": publication.get("author_pub_id"),
+        "author_pub_id": publication_id,
         "num_citations": int(publication.get("num_citations") or 0),
         "citedby_url": publication.get("citedby_url"),
         "cites_id": publication.get("cites_id"),
