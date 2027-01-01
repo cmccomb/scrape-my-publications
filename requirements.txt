@@ -2,7 +2,7 @@ datasets==5.2.0
 pandas==3.1.2
 scholarly==1.7.11
 bibtexparser==1.4.4  # scholarly 1.7.11 uses the v1 bibdatabase API
-docutils>=0.23.1  # scholarly pulls in Docutils via its documentation theme
+docutils>=0.23.2  # scholarly pulls in Docutils via its documentation theme
 setuptools==84.2.1
 torch==2.16.0
 tqdm==4.70.2
