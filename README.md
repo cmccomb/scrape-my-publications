@@ -44,7 +44,7 @@ Normal monthly updates omit `--full` and use the incremental refresh.
 
 ## Local checks
 
-Install the pinned test environment and run the unit tests:
+Use Python 3.13 or newer and run the unit tests:
 
 ```bash
 python -m pip install --requirement requirements-dev.txt
